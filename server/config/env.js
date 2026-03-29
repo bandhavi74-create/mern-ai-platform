@@ -59,6 +59,10 @@ module.exports = {
     from: process.env.EMAIL_FROM,
   },
 
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY || '',
+  },
+
   rateLimit: {
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS, 10) || 900000, // 15 min
     max: parseInt(process.env.RATE_LIMIT_MAX, 10) || 10,

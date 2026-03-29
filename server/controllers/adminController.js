@@ -1,5 +1,8 @@
 'use strict';
 const User = require('../models/User');
+const UploadedFile = require('../models/UploadedFile');
+const DocumentChunk = require('../models/DocumentChunk');
+const Message = require('../models/Message');
 
 // ── List All Users (paginated) ────────────────────────────────────────────────
 const listUsers = async (req, res, next) => {
@@ -150,6 +153,10 @@ const getAnalytics = async (req, res, next) => {
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
 
+    const startOfWeek = new Date();
+    startOfWeek.setDate(startOfWeek.getDate() - 7);
+    startOfWeek.setHours(0, 0, 0, 0);
+
     const [
       totalUsers,
       activeUsers,
@@ -158,6 +165,10 @@ const getAnalytics = async (req, res, next) => {
       googleUsers,
       newThisMonth,
       verifiedUsers,
+      totalFiles,
+      vectorizedFiles,
+      totalChunks,
+      queriesThisWeek,
     ] = await Promise.all([
       User.countDocuments(),
       User.countDocuments({ isActive: true }),
@@ -166,6 +177,10 @@ const getAnalytics = async (req, res, next) => {
       User.countDocuments({ authProvider: 'google' }),
       User.countDocuments({ createdAt: { $gte: startOfMonth } }),
       User.countDocuments({ isEmailVerified: true }),
+      UploadedFile.countDocuments(),
+      UploadedFile.countDocuments({ isVectorized: true }),
+      DocumentChunk.countDocuments(),
+      Message.countDocuments({ role: 'user', createdAt: { $gte: startOfWeek } }),
     ]);
 
     res.json({
@@ -179,6 +194,14 @@ const getAnalytics = async (req, res, next) => {
         byProvider: { local: localUsers, google: googleUsers },
         newThisMonth,
         verifiedUsers,
+        files: {
+          totalFiles,
+          vectorizedFiles,
+          totalChunks,
+        },
+        queries: {
+          queriesThisWeek,
+        },
       },
     });
   } catch (err) {

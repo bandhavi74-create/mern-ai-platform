@@ -15,6 +15,8 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
+import ChatPage from './pages/ChatPage';
+import FileManagerPage from './pages/FileManagerPage';
 
 const App = () => {
   const { isLoading } = useAuth();
@@ -48,7 +50,6 @@ const App = () => {
             </ProtectedRoute>
           }
         />
-
         <Route
           path={ROUTES.PROFILE}
           element={
@@ -65,6 +66,14 @@ const App = () => {
             </ProtectedRoute>
           }
         />
+        <Route
+          path={ROUTES.CHAT}
+          element={
+            <ProtectedRoute>
+              <ChatPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Protected — admin only */}
         <Route
@@ -72,6 +81,14 @@ const App = () => {
           element={
             <ProtectedRoute requiredRole={ROLES.ADMIN}>
               <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.FILES}
+          element={
+            <ProtectedRoute requiredRole={ROLES.ADMIN}>
+              <FileManagerPage />
             </ProtectedRoute>
           }
         />

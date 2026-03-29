@@ -1,1 +1,20 @@
-// chatService.js — Axios calls: createThread, listThreads, deleteThread, sendMessage, getMessages — Week 2
+import axiosInstance from '../utils/axiosInstance';
+
+// ── Thread API ────────────────────────────────────────────────────────────────
+
+export const createThread = (firstMessage) =>
+  axiosInstance.post('/chat/threads', { firstMessage });
+
+export const listThreads = (page = 1, limit = 20) =>
+  axiosInstance.get('/chat/threads', { params: { page, limit } });
+
+export const deleteThread = (threadId) =>
+  axiosInstance.delete(`/chat/threads/${threadId}`);
+
+// ── Message API ───────────────────────────────────────────────────────────────
+
+export const sendMessage = (threadId, content, useRAG = true) =>
+  axiosInstance.post(`/chat/threads/${threadId}/messages`, { content, useRAG });
+
+export const getMessages = (threadId, page = 1, limit = 50) =>
+  axiosInstance.get(`/chat/threads/${threadId}/messages`, { params: { page, limit } });

@@ -1,1 +1,4 @@
-// FileAttachment.jsx — Drag-and-drop file upload for admin; shows progress and processing status — Week 2
+// FileAttachment.jsx — placeholder for Week 3 image generation attachment feature
+// File uploads for RAG are handled in FileManager (admin only)
+const FileAttachment = () => null;
+export default FileAttachment;
