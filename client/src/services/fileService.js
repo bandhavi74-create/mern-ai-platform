@@ -4,7 +4,9 @@ import axiosInstance from '../utils/axiosInstance';
 
 export const uploadFile = (formData, onProgress) =>
   axiosInstance.post('/files/upload', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    // Clear the default application/json header so axios can set the correct
+    // multipart/form-data boundary automatically from the FormData object
+    headers: { 'Content-Type': undefined },
     onUploadProgress: onProgress,
   });
 

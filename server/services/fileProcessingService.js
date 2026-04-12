@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const pdfParse = require('pdf-parse');
+const { PDFParse } = require('pdf-parse');  // v2.x named export
 const mammoth = require('mammoth');
 const XLSX = require('xlsx');
 const UploadedFile = require('../models/UploadedFile');
@@ -11,8 +11,9 @@ const embeddingService = require('./embeddingService');
 
 const extractFromPDF = async (filePath) => {
   const buffer = fs.readFileSync(filePath);
-  const data = await pdfParse(buffer);
-  return { text: data.text, pageCount: data.numpages };
+  const parser = new PDFParse({ data: buffer });
+  const data = await parser.getText();
+  return { text: data.text, pageCount: data.total };
 };
 
 const extractFromDOCX = async (filePath) => {

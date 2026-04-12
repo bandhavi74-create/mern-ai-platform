@@ -35,7 +35,18 @@ const upload = multer({
 });
 
 // All file routes are admin-only
-router.post('/upload', protect, requireRole('admin'), upload.single('file'), uploadFile);
+router.post('/upload', protect, requireRole('admin'), (req, res, next) => {
+  upload.single('file')(req, res, (err) => {
+    if (err) {
+      // Handle multer-specific errors with a clean JSON response
+      const message = err.code === 'LIMIT_FILE_SIZE'
+        ? 'File exceeds 10 MB limit.'
+        : err.message || 'File upload error.';
+      return res.status(400).json({ success: false, error: message });
+    }
+    next();
+  });
+}, uploadFile);
 router.get('/', protect, requireRole('admin'), listFiles);
 router.get('/:id/status', protect, requireRole('admin'), getFileStatus);
 router.delete('/:id', protect, requireRole('admin'), deleteFile);

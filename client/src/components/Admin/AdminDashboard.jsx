@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import Analytics from './Analytics';
 import UserManagement from './UserManagement';
+import ImageStats from './ImageStats';
 
 const TABS = [
   { id: 'analytics', label: 'Analytics' },
   { id: 'users',     label: 'User Management' },
+  { id: 'images',    label: 'Image Stats' },
 ];
 
 const AdminDashboard = () => {
@@ -40,6 +42,7 @@ const AdminDashboard = () => {
       <div>
         {activeTab === 'analytics' && <Analytics />}
         {activeTab === 'users'     && <UserManagement />}
+        {activeTab === 'images'    && <ImageStats />}
       </div>
     </div>
   );

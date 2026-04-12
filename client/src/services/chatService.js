@@ -11,6 +11,9 @@ export const listThreads = (page = 1, limit = 20) =>
 export const deleteThread = (threadId) =>
   axiosInstance.delete(`/chat/threads/${threadId}`);
 
+export const updateThread = (threadId, title) =>
+  axiosInstance.patch(`/chat/threads/${threadId}`, { title });
+
 // ── Message API ───────────────────────────────────────────────────────────────
 
 export const sendMessage = (threadId, content, useRAG = true) =>
@@ -18,3 +21,8 @@ export const sendMessage = (threadId, content, useRAG = true) =>
 
 export const getMessages = (threadId, page = 1, limit = 50) =>
   axiosInstance.get(`/chat/threads/${threadId}/messages`, { params: { page, limit } });
+
+export const saveImageMessage = (threadId, { imageId, imageData, imagePrompt, imageSize, imageQuality }) =>
+  axiosInstance.post(`/chat/threads/${threadId}/messages/image`, {
+    imageId, imageData, imagePrompt, imageSize, imageQuality,
+  });

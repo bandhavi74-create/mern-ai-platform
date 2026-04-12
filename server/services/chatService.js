@@ -9,7 +9,9 @@ const env = require('../config/env');
 const openai = new OpenAI({ apiKey: env.openai.apiKey });
 
 const HISTORY_LIMIT = 10;  // last N messages sent as context
-const DEFAULT_SYSTEM_PROMPT = 'You are a helpful AI assistant. Be concise, accurate, and friendly.';
+const DEFAULT_SYSTEM_PROMPT = `You are a helpful AI assistant. Be concise, accurate, and friendly.
+This platform has a built-in image generation feature powered by gpt-image-1. If the user asks you to generate, create, or draw images, let them know they can click the orange image button in the chat input bar, or type /generate, to open the image generation panel.`;
+
 
 // ── Thread helpers ────────────────────────────────────────────────────────────
 
@@ -41,6 +43,18 @@ const deleteThread = async (threadId, userId) => {
   if (!thread) return null;
   await Message.deleteMany({ threadId });
   return thread;
+};
+
+const updateThread = async (threadId, userId, title) => {
+  return ChatThread.findOneAndUpdate(
+    { _id: threadId, userId },
+    { title: title.slice(0, 100) },
+    { new: true }
+  );
+};
+
+const verifyThreadOwnership = async (threadId, userId) => {
+  return ChatThread.findOne({ _id: threadId, userId });
 };
 
 // ── Message helpers ───────────────────────────────────────────────────────────
@@ -107,7 +121,7 @@ const sendMessage = async (threadId, userId, content, useRAG = true) => {
     }
   }
 
-  // 5. Build messages array for GPT-4o
+  // 5. Build messages array for GPT-3.5-turbo
   const messages = [{ role: 'system', content: systemPrompt }];
   history.forEach((m) => {
     // Skip the user message we just saved (it will be the last entry)
@@ -117,9 +131,9 @@ const sendMessage = async (threadId, userId, content, useRAG = true) => {
   });
   messages.push({ role: 'user', content });
 
-  // 6. Call GPT-4o
+  // 6. Call GPT-3.5-turbo
   const completion = await openai.chat.completions.create({
-    model: 'gpt-4o',
+    model: 'gpt-3.5-turbo',
     messages,
   });
 
@@ -141,7 +155,7 @@ const sendMessage = async (threadId, userId, content, useRAG = true) => {
     })) : [],
     metadata: {
       tokens: tokensUsed,
-      model: 'gpt-4o',
+      model: 'gpt-3.5-turbo',
       processingTime,
     },
   });
@@ -155,4 +169,4 @@ const sendMessage = async (threadId, userId, content, useRAG = true) => {
   return assistantMsg;
 };
 
-module.exports = { createThread, listThreads, deleteThread, getMessages, sendMessage };
+module.exports = { createThread, listThreads, deleteThread, updateThread, verifyThreadOwnership, getMessages, sendMessage };

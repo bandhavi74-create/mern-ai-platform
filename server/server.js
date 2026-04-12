@@ -18,6 +18,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const fileRoutes = require('./routes/fileRoutes');
 const analysisRoutes = require('./routes/analysisRoutes');
+const imageRoutes = require('./routes/imageRoutes');
 const { generalLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
@@ -77,6 +78,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/analysis', analysisRoutes);
+app.use('/api/images', imageRoutes);
 
 // ── 404 handler ───────────────────────────────────────────────────────────────
 app.use((req, res) => {

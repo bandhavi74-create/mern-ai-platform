@@ -26,10 +26,16 @@ const getAnalytics = async () => {
   return data.data; // { totalUsers, activeUsers, inactiveUsers, adminCount, ... }
 };
 
+const getImageStats = async () => {
+  const { data } = await axiosInstance.get('/admin/images/stats');
+  return data.data; // { totals, perUser }
+};
+
 export default {
   getUsers,
   updateUserRole,
   toggleUserActive,
   deleteUser,
   getAnalytics,
+  getImageStats,
 };

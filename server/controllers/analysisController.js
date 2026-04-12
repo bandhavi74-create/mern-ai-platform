@@ -48,7 +48,7 @@ If calculations are needed, show your working.
 Data:\n${rawData.slice(0, 12000)}`;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-3.5-turbo',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: query.trim() },

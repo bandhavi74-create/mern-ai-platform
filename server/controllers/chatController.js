@@ -39,6 +39,21 @@ const deleteThread = async (req, res) => {
   }
 };
 
+// PATCH /api/chat/threads/:id
+const updateThread = async (req, res) => {
+  try {
+    const { title } = req.body;
+    if (!title || typeof title !== 'string' || !title.trim()) {
+      return res.status(400).json({ success: false, error: 'title is required.' });
+    }
+    const thread = await chatService.updateThread(req.params.id, req.user._id, title.trim());
+    if (!thread) return res.status(404).json({ success: false, error: 'Thread not found.' });
+    res.json({ success: true, thread });
+  } catch (err) {
+    res.status(500).json({ success: false, error: 'Failed to update thread.' });
+  }
+};
+
 // POST /api/chat/threads/:id/messages
 const sendMessage = async (req, res) => {
   try {
@@ -75,4 +90,43 @@ const getMessages = async (req, res) => {
   }
 };
 
-module.exports = { createThread, listThreads, deleteThread, sendMessage, getMessages };
+// POST /api/chat/threads/:id/messages/image
+// Saves a generated image as an assistant message in the thread history
+const saveImageMessage = async (req, res) => {
+  try {
+    const { imageId, imageData, imagePrompt, imageSize, imageQuality } = req.body;
+    if (!imageId) {
+      return res.status(422).json({ success: false, error: 'imageId is required.' });
+    }
+    const thread = await chatService.verifyThreadOwnership(req.params.id, req.user._id);
+    if (!thread) return res.status(404).json({ success: false, error: 'Thread not found.' });
+
+    const Message = require('../models/Message');
+    const msg = await Message.create({
+      threadId: req.params.id,
+      userId: req.user._id,
+      role: 'assistant',
+      content: `Generated image: ${imagePrompt || ''}`,
+      metadata: {
+        type: 'image',
+        imageId,
+        imageData: imageData || '',
+        imagePrompt: imagePrompt || '',
+        imageSize: imageSize || '1024x1024',
+        imageQuality: imageQuality || 'low',
+      },
+    });
+
+    await require('../models/ChatThread').findByIdAndUpdate(req.params.id, {
+      lastMessageAt: new Date(),
+      $inc: { messageCount: 1 },
+    });
+
+    res.status(201).json({ success: true, message: msg });
+  } catch (err) {
+    console.error('[chatController] saveImageMessage:', err);
+    res.status(500).json({ success: false, error: 'Failed to save image message.' });
+  }
+};
+
+module.exports = { createThread, listThreads, deleteThread, updateThread, sendMessage, getMessages, saveImageMessage };

@@ -44,6 +44,13 @@ const messageSchema = new mongoose.Schema(
       tokens: { type: Number, default: 0 },
       model: { type: String, default: '' },
       processingTime: { type: Number, default: 0 }, // ms
+      // Week 3 — image message support
+      type: { type: String, default: '' },   // 'image' for image messages
+      imageId: { type: mongoose.Schema.Types.ObjectId, ref: 'GeneratedImage', default: null },
+      imageData: { type: String, default: '' }, // base64 data URI (for chat display)
+      imagePrompt: { type: String, default: '' },
+      imageSize: { type: String, default: '' },
+      imageQuality: { type: String, default: '' },
     },
   },
   { timestamps: true }

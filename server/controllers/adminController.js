@@ -1,8 +1,10 @@
 'use strict';
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const UploadedFile = require('../models/UploadedFile');
 const DocumentChunk = require('../models/DocumentChunk');
 const Message = require('../models/Message');
+const GeneratedImage = require('../models/GeneratedImage');
 
 // ── List All Users (paginated) ────────────────────────────────────────────────
 const listUsers = async (req, res, next) => {
@@ -209,10 +211,93 @@ const getAnalytics = async (req, res, next) => {
   }
 };
 
+// ── Image Stats (admin) ───────────────────────────────────────────────────────
+const getImageStats = async (req, res, next) => {
+  try {
+    // Platform-wide totals
+    const [totals] = await GeneratedImage.aggregate([
+      { $match: { status: 'completed' } },
+      {
+        $group: {
+          _id: null,
+          totalImages: { $sum: 1 },
+          totalCost: { $sum: '$cost' },
+          avgGenerationTime: { $avg: '$generationTime' },
+          totalDownloads: { $sum: '$downloads' },
+          totalViews: { $sum: '$views' },
+        },
+      },
+    ]);
+
+    // Per-user breakdown
+    const perUser = await GeneratedImage.aggregate([
+      { $match: { status: 'completed' } },
+      {
+        $group: {
+          _id: '$userId',
+          imageCount: { $sum: 1 },
+          totalCost: { $sum: '$cost' },
+          avgCost: { $avg: '$cost' },
+          lastGeneratedAt: { $max: '$createdAt' },
+          // Collect model+quality combos to find most used
+          combos: { $push: { $concat: ['$model', '/', '$quality'] } },
+        },
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'user',
+        },
+      },
+      { $unwind: { path: '$user', preserveNullAndEmpty: false } },
+      {
+        $project: {
+          _id: 0,
+          userId: '$_id',
+          email: '$user.email',
+          imageCount: 1,
+          totalCost: { $round: ['$totalCost', 4] },
+          avgCost: { $round: ['$avgCost', 4] },
+          lastGeneratedAt: 1,
+          combos: 1,
+        },
+      },
+      { $sort: { imageCount: -1 } },
+    ]);
+
+    // Derive most-used combo per user
+    const perUserProcessed = perUser.map(({ combos, ...u }) => {
+      const freq = {};
+      combos.forEach((c) => { freq[c] = (freq[c] || 0) + 1; });
+      const mostUsed = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+      return { ...u, mostUsedModelQuality: mostUsed };
+    });
+
+    res.json({
+      success: true,
+      data: {
+        totals: totals || {
+          totalImages: 0,
+          totalCost: 0,
+          avgGenerationTime: 0,
+          totalDownloads: 0,
+          totalViews: 0,
+        },
+        perUser: perUserProcessed,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   listUsers,
   updateUserRole,
   toggleUserActive,
   deleteUser,
   getAnalytics,
+  getImageStats,
 };

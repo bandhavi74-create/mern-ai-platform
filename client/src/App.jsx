@@ -17,6 +17,7 @@ import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
 import ChatPage from './pages/ChatPage';
 import FileManagerPage from './pages/FileManagerPage';
+import ImageGalleryPage from './pages/ImageGalleryPage';
 
 const App = () => {
   const { isLoading } = useAuth();
@@ -71,6 +72,14 @@ const App = () => {
           element={
             <ProtectedRoute>
               <ChatPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTES.GALLERY}
+          element={
+            <ProtectedRoute>
+              <ImageGalleryPage />
             </ProtectedRoute>
           }
         />
